@@ -1,0 +1,64 @@
+# Diccionario anidado limpio y corregido (Escenario 2: MPU-6050)
+registro_mpu = {
+    "0x3B": {
+        "register_name": "ACCEL_XOUT_H",
+        "bit_mask": 0xFF,
+        "sampling_rate": 1000
+    },
+    "0x3D": {  
+        "register_name": "ACCEL_YOUT_H",
+        "bit_mask": 0xFF,
+        "sampling_rate": 1000
+    },
+    "0x6B": {  
+        "register_name": "PWR_MGMT_1",
+        "bit_mask": 0x40,
+        "sampling_rate": 100   
+    }
+}
+
+def consultar_registros():
+    print("=== CONSULTA DINÁMICA DE REGISTROS MPU-6050 ===")
+    print("Direcciones disponibles de referencia: 0x3B, 0x3D, 0x6B")
+    print("Escribe 'salir' para terminar el programa.\n")
+    
+    # Control numérico para limitar el ciclo y evitar desbordamientos
+    intentos_maximos = 5
+    contador_intentos = 0
+    
+    while contador_intentos < intentos_maximos:
+        contador_intentos += 1
+        print(f"--- Intento {contador_intentos} de {intentos_maximos} ---")
+        
+        busqueda = input("Ingrese la dirección hexadecimal o nombre del registro: ").strip()
+        
+        # Condición de salida limpia
+        if busqueda.lower() == 'salir':
+            print("Finalizando el sistema de consulta...")
+            break
+            
+        # Búsqueda directa o normalización para admitir nombres (ej. ACCEL_XOUT_H)
+        clave_encontrada = None
+        for k, v in registro_mpu.items():
+            if k.lower() == busqueda.lower() or v["register_name"].lower() == busqueda.lower():
+                clave_encontrada = k
+                break
+        
+        # Uso del método seguro .get() para extraer los datos sin que falle el programa
+        especificaciones = registro_mpu.get(clave_encontrada)
+        
+        if especificaciones:
+            print(f"\n[ÉXITO] Registro encontrado para: {clave_encontrada}")
+            print(f"  • Nombre del Registro: {especificaciones.get('register_name')}")
+            print(f"  • Máscara de Bits:    {hex(especificaciones.get('bit_mask'))}")
+            print(f"  • Tasa de Muestreo:   {especificaciones.get('sampling_rate')} Hz\n")
+        else:
+            print("\n[AVISO] El registro ingresado no existe en el mapa de memoria o no es válido.\n")
+            
+    if contador_intentos >= intentos_maximos:
+        print("\n[ALERTA] Se ha alcanzado el límite máximo de consultas permitidas por seguridad para evitar saturación.")
+
+# Ejecución de la función principal
+if __name__ == "__main__":
+    consultar_registros()
+
